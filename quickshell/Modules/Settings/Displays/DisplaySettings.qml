@@ -4,6 +4,7 @@ import QtQuick.Controls as Controls
 import QtQuick.Controls.Basic as Basic
 import "../../../Services"
 import "../../../Widgets"
+import "../Components"
 import "DisplayLayout.js" as LayoutMath
 
 ColumnLayout {
@@ -43,26 +44,6 @@ ColumnLayout {
         target: page.backend
         function onOutputsChanged() {
             page.reset();
-        }
-    }
-
-    component Action: Controls.Button {
-        id: action
-
-        property bool primary: false
-
-        implicitWidth: contentItem.implicitWidth + 28
-        implicitHeight: 34
-        opacity: enabled ? 1 : 0.45
-        background: Rectangle {
-            radius: 11
-            color: action.hovered ? Theme.primaryHover : action.primary ? Theme.primary : Theme.border
-        }
-
-        contentItem: StyledText {
-            text: action.text
-            color: action.primary && !action.hovered ? Theme.surface : Theme.foreground
-            horizontalAlignment: Text.AlignHCenter
         }
     }
 
@@ -309,12 +290,12 @@ ColumnLayout {
         Item {
             Layout.fillWidth: true
         }
-        Action {
+        SettingsButton {
             text: backend.testing ? "Revert" : "Reset"
             enabled: backend.testing || (page.dirty && !backend.busy)
             onClicked: backend.testing ? backend.finish(false) : page.reset()
         }
-        Action {
+        SettingsButton {
             text: backend.testing ? "Keep" : "Apply"
             primary: true
             enabled: backend.testing || (page.dirty && !page.problem && !backend.busy)

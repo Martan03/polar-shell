@@ -14,7 +14,7 @@ Window {
     title: "Polar Settings"
     color: Theme.background
     width: 800
-    height: 610
+    height: Math.min(760, Math.max(610, Screen.height - 100))
     minimumWidth: 580
     minimumHeight: 420
     visible: false
@@ -52,12 +52,22 @@ Window {
         active: root.visible && root.categories[root.selected].page === displayPage
     }
 
+    ScreenLockBackend {
+        id: screenLock
+    }
+
     Component {
         id: displayPage
-        SettingsCard {
-            DisplaySettings {
-                Layout.fillWidth: true
-                backend: displays
+        ColumnLayout {
+            spacing: 14
+            SettingsCard {
+                DisplaySettings {
+                    Layout.fillWidth: true
+                    backend: displays
+                }
+            }
+            ScreenLockSettings {
+                backend: screenLock
             }
         }
     }

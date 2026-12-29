@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls.Basic as Basic
 import "../../../Services"
 import "../../../Widgets"
 import "../Components"
@@ -137,26 +136,10 @@ ColumnLayout {
                 enabled: !backend.busy && !backend.editing
                 onClicked: backend.run("Scanning…", ["device", "wifi", "rescan"])
             }
-            Basic.Switch {
-                id: radio
+            SettingsSwitch {
                 Accessible.name: "Wi-Fi"
                 checked: !!page.network?.enabled
                 enabled: !!page.network?.hardwareEnabled && !backend.busy && !backend.editing
-                padding: 2
-                indicator: Rectangle {
-                    implicitWidth: 40
-                    implicitHeight: 22
-                    radius: 11
-                    color: radio.checked ? Theme.primary : Theme.border
-                    Rectangle {
-                        x: 3 + radio.visualPosition * 18
-                        y: 3
-                        width: 16
-                        height: 16
-                        radius: 8
-                        color: radio.checked ? Theme.surface : Theme.foreground
-                    }
-                }
                 onToggled: {
                     backend.setWifi(checked);
                     checked = Qt.binding(() => !!page.network?.enabled);

@@ -3,6 +3,8 @@ import QtQuick.Layouts
 import QtQuick.Controls as Controls
 import "../../Services"
 import "../../Widgets"
+import "Displays"
+import "Sound"
 
 Window {
     id: root
@@ -16,13 +18,34 @@ Window {
     visible: false
 
     readonly property var categories: [
-        { title: "Sound", icon: "", page: soundPage }
+        {
+            title: "Sound",
+            icon: "",
+            page: soundPage
+        },
+        {
+            title: "Displays",
+            icon: "",
+            page: displayPage
+        }
     ]
     property int selected: 0
 
     Component {
         id: soundPage
         SoundSettings {}
+    }
+
+    DisplayBackend {
+        id: displays
+        active: root.visible && root.categories[root.selected].page === displayPage
+    }
+
+    Component {
+        id: displayPage
+        DisplaySettings {
+            backend: displays
+        }
     }
 
     Connections {
@@ -41,19 +64,20 @@ Window {
 
     Rectangle {
         id: sidebar
-        width: 190
+        width: 166
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         color: Theme.surface
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: 16
-            spacing: 22
+            anchors.margins: 12
+            spacing: 4
 
             StyledText {
                 Layout.leftMargin: 10
-                Layout.topMargin: 10
+                Layout.topMargin: 14
+                Layout.bottomMargin: 12
                 text: "Settings"
                 font.pixelSize: 20
                 font.bold: true
@@ -63,20 +87,24 @@ Window {
                 model: root.categories
                 delegate: Rectangle {
                     id: category
+
                     required property int index
                     required property var modelData
                     readonly property bool selected: root.selected === index
+
                     Layout.fillWidth: true
-                    implicitHeight: 42
-                    radius: 12
+                    implicitHeight: 32
+                    radius: 8
                     color: selected ? Theme.primary : hover.hovered ? Theme.border : "transparent"
 
                     Row {
                         anchors.left: parent.left
-                        anchors.leftMargin: 14
+                        anchors.leftMargin: 10
                         anchors.verticalCenter: parent.verticalCenter
-                        spacing: 12
+                        spacing: 8
+
                         NerdIcon {
+                            width: 16
                             anchors.verticalCenter: parent.verticalCenter
                             icon: category.modelData.icon
                             color: category.selected ? Theme.surface : Theme.primary
@@ -84,6 +112,7 @@ Window {
                         StyledText {
                             anchors.verticalCenter: parent.verticalCenter
                             text: category.modelData.title
+                            font.pixelSize: 12
                             color: category.selected ? Theme.surface : Theme.foreground
                         }
                     }
@@ -97,7 +126,9 @@ Window {
                     }
                 }
             }
-            Item { Layout.fillHeight: true }
+            Item {
+                Layout.fillHeight: true
+            }
         }
     }
 
@@ -124,6 +155,7 @@ Window {
         }
 
         Flickable {
+            id: scroll
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
@@ -140,6 +172,7 @@ Window {
 
                 Loader {
                     id: page
+                    onLoaded: scroll.contentY = 0
                     x: 20
                     y: 20
                     width: parent.width - 40

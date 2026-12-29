@@ -13,6 +13,8 @@ https://github.com/user-attachments/assets/d92dfe3f-ec85-40c0-98b7-2754c2c8589f
 - [Dependencies](#dependencies)
 - [Installation](#installation)
 - [Usage](#usage)
+    - [Sound settings](#sound-settings)
+    - [Display settings](#display-settings)
     - [Hyprland Keybinds (IPC)](#hyprland-keybinds-ipc)
 - [Detailed description](#detailed-description)
     - [Dynamic theme](#dynamic-theme)
@@ -24,6 +26,7 @@ Ensure you have the following packages installed on your system to make
 everything work as intended:
 
 - **Core:** `quickshell`
+- **Display settings** use Python 3 and a Lua-configured Hyprland session with `hyprctl eval`.
 - **Stereo equalizer** requires Python 3.10+, PipeWire with `pw-cli` and the filter-chain module, and WirePlumber with smart filter support.
 - **Capture service:** `wf-recorder`, `ffmpeg`, `jq`
 - **Calendar:** `gcalcli` (Requires Google OAuth configuration)
@@ -77,6 +80,26 @@ by PipeWire sink name. Ports sharing a sink share a profile. WirePlumber
 handles default output selection and volume. Turning EQ off preserves the
 curve and sets all live gains to zero. The stereo filter stays connected
 until you change outputs or exit the shell so media can keep playing.
+
+### Display settings
+
+Open the gear in Control Center and choose **Displays**. Select a screen in
+the preview or the output menu. Drag it next to another screen or enter
+exact X and Y coordinates in logical pixels. The preview accounts for the
+existing scale and rotation. Use the refresh button after connecting or
+disconnecting displays.
+
+Choose a resolution and refresh rate from the modes reported by the display.
+**Reset** discards edits. **Apply** tries the layout for 15 seconds. Select
+**Keep** to save it. Reverting, leaving the page or letting the timer expire
+restores the previous layout.
+
+Polar stores the last confirmed layout in `$XDG_CONFIG_HOME/polar-shell/displays.json`
+(default `~/.config/polar-shell/displays.json`). At shell startup it restores
+the layout only for matching displays, connectors, scales and rotations.
+Your Hyprland configuration stays untouched. A Hyprland configuration
+reload can reapply its own monitor rules. The editor supports active,
+non-mirrored displays.
 
 ### Hyprland Keybinds (IPC)
 

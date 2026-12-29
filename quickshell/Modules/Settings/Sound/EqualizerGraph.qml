@@ -1,6 +1,6 @@
 import QtQuick
-import "../../Services"
-import "../../Widgets"
+import "../../../Services"
+import "../../../Widgets"
 
 Rectangle {
     id: graph
@@ -9,6 +9,7 @@ Rectangle {
     radius: 14
     color: Theme.background
     enabled: Audio.profile.enabled
+
     readonly property var gains: Audio.profile.gains
     readonly property var frequencies: [80, 250, 1000, 4000, 12000]
     readonly property color accent: enabled ? Theme.primary : Theme.muted
@@ -17,6 +18,7 @@ Rectangle {
         const gain = Math.max(-12, Math.min(12, Math.round(value)));
         if (!enabled || gain === gains[index])
             return;
+
         const next = gains.slice();
         next[index] = gain;
         Audio.saveEq(true, next);
@@ -24,6 +26,7 @@ Rectangle {
 
     Item {
         id: plot
+
         anchors.fill: parent
         anchors.leftMargin: 48
         anchors.rightMargin: 26
@@ -42,6 +45,7 @@ Rectangle {
             model: [12, 6, 0, -6, -12]
             Rectangle {
                 required property int modelData
+
                 y: Math.round(plot.yAt(modelData))
                 width: plot.width
                 height: 1
@@ -61,7 +65,9 @@ Rectangle {
         Canvas {
             id: curve
             anchors.fill: parent
+
             readonly property color lineColor: graph.accent
+
             onLineColorChanged: requestPaint()
             onPaint: {
                 const values = [];
@@ -69,15 +75,16 @@ Rectangle {
                     values.push(handles.itemAt(i).displayedGain);
                 if (!values.length)
                     return;
+
                 const ctx = getContext("2d");
                 ctx.clearRect(0, 0, width, height);
                 ctx.beginPath();
                 ctx.moveTo(0, plot.yAt(values[0]));
                 for (let i = 1; i < values.length; i++) {
                     const mid = (plot.xAt(i - 1) + plot.xAt(i)) / 2;
-                    ctx.bezierCurveTo(mid, plot.yAt(values[i - 1]), mid, plot.yAt(values[i]),
-                                      plot.xAt(i), plot.yAt(values[i]));
+                    ctx.bezierCurveTo(mid, plot.yAt(values[i - 1]), mid, plot.yAt(values[i]), plot.xAt(i), plot.yAt(values[i]));
                 }
+
                 ctx.strokeStyle = lineColor;
                 ctx.lineWidth = 2.5;
                 ctx.stroke();
@@ -97,22 +104,29 @@ Rectangle {
             model: graph.frequencies
             Item {
                 id: band
+
                 required property int index
                 required property int modelData
                 readonly property int gain: graph.gains[index]
-                // Move the curve and handles together when changing presets.
                 property real displayedGain: gain
+
                 onDisplayedGainChanged: curve.requestPaint()
                 Behavior on displayedGain {
                     enabled: !pointer.pressed
-                    NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+                    NumberAnimation {
+                        duration: 180
+                        easing.type: Easing.OutCubic
+                    }
                 }
+
                 readonly property bool highlighted: activeFocus || pointer.highlight === index
+
                 x: plot.xAt(index)
                 height: plot.height
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Slider
                 Accessible.name: modelData + " Hz, " + gain + " dB"
+
                 Keys.onUpPressed: graph.setGain(index, gain + 1)
                 Keys.onDownPressed: graph.setGain(index, gain - 1)
                 Keys.onSpacePressed: graph.setGain(index, 0)
@@ -133,8 +147,13 @@ Rectangle {
                     color: graph.color
                     border.width: 3
                     border.color: graph.accent
+
                     scale: band.highlighted ? 1.25 : 1
-                    Behavior on scale { NumberAnimation { duration: 100 } }
+                    Behavior on scale {
+                        NumberAnimation {
+                            duration: 100
+                        }
+                    }
                 }
 
                 Column {
@@ -158,11 +177,13 @@ Rectangle {
 
         MouseArea {
             id: pointer
+
             anchors.fill: parent
             anchors.margins: -12
             hoverEnabled: true
             preventStealing: true
             cursorShape: Qt.SizeVerCursor
+
             property int dragIndex: -1
             readonly property int highlight: pressed ? dragIndex : containsMouse ? nearest(mouseX + x) : -1
 

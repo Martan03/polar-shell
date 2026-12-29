@@ -1,9 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as Controls
-import "../../Services"
-import "../../Widgets"
-import "../ControlCenter/Widgets"
+import "../../../Services"
+import "../../../Widgets"
+import "../../ControlCenter/Widgets"
 
 ColumnLayout {
     spacing: 12
@@ -56,7 +56,12 @@ ColumnLayout {
                     y: 3
                     radius: 9
                     color: toggle.checked ? Theme.surface : Theme.foreground
-                    Behavior on x { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+                    Behavior on x {
+                        NumberAnimation {
+                            duration: 140
+                            easing.type: Easing.OutCubic
+                        }
+                    }
                 }
             }
             enabled: !!Audio.device
@@ -71,13 +76,19 @@ ColumnLayout {
         spacing: 6
 
         Repeater {
-            model: Audio.eqPresets.concat([{ name: "Custom" }])
+            model: Audio.eqPresets.concat([
+                {
+                    name: "Custom"
+                }
+            ])
             delegate: Controls.Button {
                 id: preset
+
                 required property int index
                 required property var modelData
                 readonly property bool custom: index === Audio.eqPresets.length
                 readonly property bool selected: custom ? Audio.presetIndex < 0 : Audio.presetIndex === index
+
                 text: modelData.name
                 enabled: !!Audio.device && (!custom || !!Audio.customGains)
                 opacity: enabled ? 1 : 0.45
@@ -85,10 +96,15 @@ ColumnLayout {
                 implicitHeight: 30
                 padding: 0
                 Accessible.selected: selected
+
                 background: Rectangle {
                     radius: height / 2
                     color: preset.selected ? Theme.primary : preset.hovered ? Theme.primaryHover : Theme.border
-                    Behavior on color { ColorAnimation { duration: 120 } }
+                    Behavior on color {
+                        ColorAnimation {
+                            duration: 120
+                        }
+                    }
                 }
                 contentItem: StyledText {
                     text: preset.text

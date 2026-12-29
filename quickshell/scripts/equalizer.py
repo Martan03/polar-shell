@@ -1,5 +1,4 @@
-"""Run a stereo PipeWire smart filter for the selected output."""
-
+#!/usr/bin/env python3
 import json
 import signal
 import subprocess

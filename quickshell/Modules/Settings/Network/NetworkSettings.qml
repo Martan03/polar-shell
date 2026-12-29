@@ -9,6 +9,9 @@ ColumnLayout {
     spacing: 14
 
     readonly property var network: backend.state
+    // Keep disclosure state across network polls, but forget disconnected adapters.
+    property var expandedInterfaces: []
+    onNetworkChanged: expandedInterfaces = expandedInterfaces.filter(iface => network?.wired.some(d => d.connected && d.iface === iface))
 
     NetworkBackend {
         id: backend
@@ -63,11 +66,35 @@ ColumnLayout {
 
                 required property var modelData
                 readonly property var device: modelData
+                readonly property var details: [
+                    {
+                        label: "IPv4",
+                        value: wired.device.ip
+                    },
+                    {
+                        label: "Gateway",
+                        value: wired.device.gateway
+                    },
+                    {
+                        label: "DNS",
+                        value: wired.device.dns
+                    },
+                    {
+                        label: "IPv6",
+                        value: wired.device.ipv6
+                    }
+                ].filter(item => !!item.value)
+                readonly property bool expanded: device.connected && page.expandedInterfaces.includes(device.iface)
 
                 NetworkRow {
                     icon: "󰈀"
                     title: wired.device.name || wired.device.iface
                     connected: wired.device.connected
+                    action: !connected || !wired.details.length ? "" : wired.expanded ? "Hide details" : "Show details"
+                    onTriggered: {
+                        const iface = wired.device.iface;
+                        page.expandedInterfaces = wired.expanded ? page.expandedInterfaces.filter(i => i !== iface) : page.expandedInterfaces.concat(iface);
+                    }
                     detail: {
                         const d = wired.device;
                         const status = !d.managed ? "Unmanaged" : connected ? "Connected" : d.connecting ? "Connecting" : !d.carrier ? "Cable unplugged" : "Disconnected";
@@ -77,35 +104,17 @@ ColumnLayout {
                 }
 
                 Rectangle {
-                    visible: wired.device.connected
+                    visible: wired.expanded
                     Layout.fillWidth: true
                     implicitHeight: 1
                     color: Theme.border
                 }
 
                 Repeater {
-                    model: [
-                        {
-                            label: "IPv4",
-                            value: wired.device.ip
-                        },
-                        {
-                            label: "Gateway",
-                            value: wired.device.gateway
-                        },
-                        {
-                            label: "DNS",
-                            value: wired.device.dns
-                        },
-                        {
-                            label: "IPv6",
-                            value: wired.device.ipv6
-                        }
-                    ]
+                    model: wired.expanded ? wired.details : []
                     delegate: RowLayout {
                         required property var modelData
 
-                        visible: wired.device.connected && !!modelData.value
                         Note {
                             Layout.preferredWidth: 72
                             Layout.fillWidth: false

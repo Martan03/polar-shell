@@ -115,8 +115,8 @@ Popup {
             Vpn.register();
         } else {
             Mako.unregister();
-            Network.register();
-            Vpn.register();
+            Network.unregister();
+            Vpn.unregister();
         }
     }
 }

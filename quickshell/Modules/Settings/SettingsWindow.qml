@@ -1,9 +1,11 @@
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls as Controls
+import QtQuick.Controls.Basic as Basic
 import "../../Services"
 import "../../Widgets"
+import "Components"
 import "Displays"
+import "Network"
 import "Sound"
 
 Window {
@@ -19,21 +21,30 @@ Window {
 
     readonly property var categories: [
         {
-            title: "Sound",
-            icon: "",
-            page: soundPage
+            title: "Network",
+            icon: "󰈀",
+            page: networkPage
         },
         {
             title: "Displays",
             icon: "",
             page: displayPage
-        }
+        },
+        {
+            title: "Sound",
+            icon: "",
+            page: soundPage
+        },
     ]
     property int selected: 0
 
     Component {
         id: soundPage
-        SoundSettings {}
+        SettingsCard {
+            SoundSettings {
+                Layout.fillWidth: true
+            }
+        }
     }
 
     DisplayBackend {
@@ -43,9 +54,17 @@ Window {
 
     Component {
         id: displayPage
-        DisplaySettings {
-            backend: displays
+        SettingsCard {
+            DisplaySettings {
+                Layout.fillWidth: true
+                backend: displays
+            }
         }
+    }
+
+    Component {
+        id: networkPage
+        NetworkSettings {}
     }
 
     Connections {
@@ -159,26 +178,25 @@ Window {
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
-            contentHeight: card.height
+            contentHeight: page.height
             boundsBehavior: Flickable.StopAtBounds
-            Controls.ScrollBar.vertical: Controls.ScrollBar {}
-
-            Rectangle {
-                id: card
-                width: parent.width
-                height: page.height + 40
-                color: Theme.surface
-                radius: 18
-
-                Loader {
-                    id: page
-                    onLoaded: scroll.contentY = 0
-                    x: 20
-                    y: 20
-                    width: parent.width - 40
-                    active: root.visible
-                    sourceComponent: root.categories[root.selected].page
+            Basic.ScrollBar.vertical: Basic.ScrollBar {
+                visible: size < 1
+                padding: 2
+                background: null
+                contentItem: Rectangle {
+                    implicitWidth: 4
+                    radius: 2
+                    color: Theme.muted
                 }
+            }
+
+            Loader {
+                id: page
+                onLoaded: scroll.contentY = 0
+                width: scroll.width
+                active: root.visible
+                sourceComponent: root.categories[root.selected].page
             }
         }
     }

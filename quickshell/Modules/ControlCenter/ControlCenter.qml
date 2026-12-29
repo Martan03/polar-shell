@@ -46,6 +46,15 @@ Popup {
             }
 
             IconButton {
+                icon: ""
+                size: 36
+                onClicked: {
+                    root.closePopup();
+                    GlobalState.settingsRequested();
+                }
+            }
+
+            IconButton {
                 icon: ""
                 size: 40
                 onClicked: {

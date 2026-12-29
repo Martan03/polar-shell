@@ -17,7 +17,7 @@ ColumnLayout {
         delegate: Rectangle {
             id: delegateRoot
 
-            property bool isSink: !modelData.isStream && modelData.isSink && modelData.audio
+            property bool isSink: modelData.name !== "polar.eq" && !modelData.isStream && modelData.isSink && modelData.audio
             property bool isSource: !modelData.isStream && !modelData.isSink && modelData.audio
 
             property bool isTarget: root.type === "sink" ? isSink : isSource

@@ -24,6 +24,7 @@ Ensure you have the following packages installed on your system to make
 everything work as intended:
 
 - **Core:** `quickshell`
+- **Stereo equalizer** requires Python 3.10+, PipeWire with `pw-cli` and the filter-chain module, and WirePlumber with smart filter support.
 - **Capture service:** `wf-recorder`, `ffmpeg`, `jq`
 - **Calendar:** `gcalcli` (Requires Google OAuth configuration)
 - **Brightness control:** `ddcutil`
@@ -59,6 +60,23 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("quickshell")
 )
 ```
+
+### Sound settings
+
+Open the right-hand tray pill, click the gear and select **Sound**. Choose
+an output and enable the equalizer. Try **Bass boost**, **Warm**, **Vocals**,
+**Bright** or **Vivid**. **Flat** resets all five bands to zero. **Custom**
+recalls your last hand-edited curve for this output.
+
+Drag a point up or down to adjust its gain from −12 to +12 dB. Double-click
+to reset one band. You can also tab between points and use the up and down
+arrow keys to adjust a band or Space to reset it.
+
+The shell stores gains, the custom curve and EQ switch state in `quickshell.conf`
+by PipeWire sink name. Ports sharing a sink share a profile. WirePlumber
+handles default output selection and volume. Turning EQ off preserves the
+curve and sets all live gains to zero. The stereo filter stays connected
+until you change outputs or exit the shell so media can keep playing.
 
 ### Hyprland Keybinds (IPC)
 

@@ -4,6 +4,7 @@ import QtQuick.Controls.Basic as Basic
 import "../../Services"
 import "../../Widgets"
 import "Components"
+import "About"
 import "Bluetooth"
 import "Displays"
 import "Network"
@@ -41,6 +42,11 @@ Window {
             icon: "",
             page: soundPage
         },
+        {
+            title: "About",
+            icon: "",
+            page: aboutPage
+        },
     ]
     property int selected: 0
 
@@ -50,6 +56,11 @@ Window {
             if (!Bluetooth.hasDevice && root.categories[root.selected].page === bluetoothPage)
                 root.selected = 0;
         }
+    }
+
+    Component {
+        id: aboutPage
+        AboutSettings {}
     }
 
     Component {

@@ -33,49 +33,39 @@ Item {
         return charging ? "󰂅" : "󰁹";
     }
 
-    Component.onCompleted: detectHwProcess.running = true
-
     function setProfile(profile) {
         setProfileProcess.command = ["powerprofilesctl", "set", profile];
         setProfileProcess.running = true;
         root.profile = profile;
     }
 
-    Process {
-        id: detectHwProcess
-        command: ["bash", "-c", "ls /sys/class/power_supply/BAT* >/dev/null 2>&1 && echo 'yes' || echo 'no'"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                if (this.text.trim() === "yes") {
-                    root.hasBattery = true;
-                    pollTimer.running = true;
-                }
-                profileProcess.running = true;
-            }
-        }
-    }
-
     Timer {
-        id: pollTimer
         interval: 10000
-        running: false
+        running: true
         repeat: true
         triggeredOnStart: true
-        onTriggered: {
-            batteryProcess.running = true;
-            profileProcess.running = true;
-        }
+        onTriggered: batteryProcess.running = true
     }
 
     Process {
         id: batteryProcess
-        command: ["bash", "-c", "echo $(cat /sys/class/power_supply/BAT*/capacity | head -n 1) $(cat /sys/class/power_supply/BAT*/status | head -n 1)"]
+        command: ["bash", "-c", `
+            for battery in /sys/class/power_supply/BAT*; do
+                [[ -r "$battery/capacity" ]] || continue
+                [[ -r "$battery/present" && $(<"$battery/present") == 0 ]] && continue
+                echo "$(<"$battery/capacity")"
+                echo "$(<"$battery/status")"
+                break
+            done
+        `]
         stdout: StdioCollector {
             onStreamFinished: {
-                let parts = this.text.trim().split(" ");
-                if (parts.length >= 2) {
-                    root.capacity = parseInt(parts[0]);
-                    root.status = parts[1];
+                const [capacity, status] = this.text.trim().split("\n");
+                root.hasBattery = /^\d+$/.test(capacity);
+                if (root.hasBattery) {
+                    root.capacity = Number(capacity);
+                    root.status = status || "Unknown";
+                    profileProcess.running = true;
                 }
             }
         }

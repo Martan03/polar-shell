@@ -5,5 +5,5 @@ import "../Components"
 IconItem {
     icon: PowerState.icon
     text: PowerState.capacity + "%"
-    visible: PowerState.capacity >= 0
+    visible: PowerState.hasBattery
 }

@@ -44,6 +44,14 @@ Window {
     ]
     property int selected: 0
 
+    Connections {
+        target: Bluetooth
+        function onHasDeviceChanged() {
+            if (!Bluetooth.hasDevice && root.categories[root.selected].page === bluetoothPage)
+                root.selected = 0;
+        }
+    }
+
     Component {
         id: bluetoothPage
         BluetoothSettings {}
@@ -132,6 +140,7 @@ Window {
                     required property var modelData
                     readonly property bool selected: root.selected === index
 
+                    visible: modelData.page !== bluetoothPage || Bluetooth.hasDevice
                     Layout.fillWidth: true
                     implicitHeight: 32
                     radius: 8

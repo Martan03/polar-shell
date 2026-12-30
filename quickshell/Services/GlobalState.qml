@@ -4,6 +4,7 @@ import Quickshell.Io
 
 Item {
     id: root
+    signal settingsRequested()
 
     property bool powerMenuVisible: false
     property bool powerMenuOpen: false

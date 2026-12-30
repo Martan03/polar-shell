@@ -16,6 +16,14 @@ Item {
         property string weatherTz: "auto"
     }
 
+    Settings {
+        id: controlCenter
+        category: "ControlCenter"
+        location: appSettings.location
+        property string layout: ""
+    }
+
+    property alias controlCenterLayout: controlCenter.layout
     property alias weatherLat: appSettings.weatherLat
     property alias weatherLon: appSettings.weatherLon
     property alias weatherTz: appSettings.weatherTz

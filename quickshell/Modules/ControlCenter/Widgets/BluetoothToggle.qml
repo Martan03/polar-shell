@@ -8,7 +8,7 @@ ToggleButton {
     sublabel: Bluetooth.isEnabled ? (Bluetooth.connectedName !== "" ? Bluetooth.connectedName : "Disconnected") : "Off"
 
     active: Bluetooth.isEnabled
-    enabled: Bluetooth.hasDevice
+    enabled: Bluetooth.canToggle
     opacity: enabled ? 1.0 : 0.5
 
     onClicked: {

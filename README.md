@@ -24,6 +24,20 @@ Ensure you have the following packages installed on your system to make
 everything work as intended:
 
 - **Core:** `quickshell`
+- **Bluetooth** uses Quickshell.Bluetooth, BlueZ, Python 3 and PyGObject. Audio
+  devices use a temporary pairing agent. Run a desktop Bluetooth pairing agent
+  for devices that require a PIN or confirmation.
+- **Network settings** use NetworkManager, `nmcli`, and Python 3 with PyGObject
+  and libnm (`python-gobject` and `libnm` on Arch Linux).
+- **Display settings** use Python 3 and a Lua-configured Hyprland session with
+  `hyprctl eval`.
+- **Screen lock** in Displays uses `hypridle` and your existing
+  `~/.config/hypr/hypridle.conf`. Apply updates the idle lock listener and
+  restarts the active `hypridle.service` user unit. If you launch hypridle
+  yourself, restart it after applying changes. Turning idle locking off
+  preserves the timeout and leaves manual locking and sleep actions unchanged.
+- **Stereo equalizer** requires Python 3.10+, PipeWire with `pw-cli` and the
+  filter-chain module, and WirePlumber with smart filter support.
 - **Capture service:** `wf-recorder`, `ffmpeg`, `jq`
 - **Calendar:** `gcalcli` (Requires Google OAuth configuration)
 - **Brightness control:** `ddcutil`

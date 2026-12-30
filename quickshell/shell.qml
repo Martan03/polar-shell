@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import "Services"
 import qs.Modules.Bar
+import qs.Modules.Settings
 
 ShellRoot {
     id: root
@@ -14,6 +15,7 @@ ShellRoot {
     }
 
     Bar {}
+    SettingsWindow {}
 
     IpcHandler {
         target: "myshell"

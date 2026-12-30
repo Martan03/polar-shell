@@ -1,85 +1,58 @@
 pragma Singleton
 import QtQuick
 import Quickshell.Io
+import Quickshell.Bluetooth as Bluez
 
-SmartPoller {
+QtObject {
     id: root
 
-    property bool hasDevice: false
-    property bool isEnabled: false
-    property string connectedName: ""
+    property string pairingPath: ""
+    property string pairingError: ""
+    property bool connecting: false
 
-    onPollAction: pollProcess.running = true
-
-    function toggle() {
-        if (!hasDevice)
+    function pair(device) {
+        if (pairingPath || device.bonded)
             return;
 
-        let state = isEnabled ? "off" : "on";
-        root.isEnabled = !root.isEnabled;
-
-        toggleProcess.command = ["bluetoothctl", "power", state];
-        toggleProcess.running = true;
+        pairingError = "";
+        pairingPath = device.dbusPath;
+        connecting = false;
+        pairing.exec(["python3", decodeURIComponent(Qt.resolvedUrl("../scripts/bluetooth_pair.py").toString().slice(7)),
+                      pairingPath, device.icon || "unknown"]);
     }
 
-    function handlePoll(output) {
-        const lines = output.split("\n");
-        let parsingDevices = false;
-
-        let hasDevice = false;
-        let isEnabled = false;
-        let connectedName = "";
-
-        for (let line of lines) {
-            if (line === "---") {
-                parsingDevices = true;
-                continue;
-            }
-
-            if (parsingDevices) {
-                if (connectedName !== "")
-                    continue;
-                let match = line.match(/^Device\s(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}\s(.*)$/);
-                if (match)
-                    connectedName = match[1];
-            } else {
-                if (line.includes("Controller"))
-                    hasDevice = true;
-                if (line.includes("Powered: yes"))
-                    isEnabled = true;
-            }
+    // Keep the request alive while BlueZ moves the device between lists.
+    readonly property Process pairing: Process {
+        stdout: SplitParser {
+            onRead: line => root.connecting = line === "connecting"
         }
-
-        root.hasDevice = hasDevice;
-        root.isEnabled = isEnabled;
-        root.connectedName = connectedName;
-    }
-
-    Process {
-        id: pollProcess
-        command: ["sh", "-c", "if command -v bluetoothctl >/dev/null 2>&1; then bluetoothctl show; echo '---'; bluetoothctl devices Connected; else echo 'CMD_MISSING'; fi"]
-
-        stdout: StdioCollector {
-            onStreamFinished: {
-                if (!this.text)
-                    return;
-
-                const output = this.text.trim();
-                if (output === "CMD_MISSING") {
-                    root.hasDevice = false;
-                    root.timerEnabled = false;
-                    return;
-                }
-
-                root.handlePoll(output);
-            }
+        stderr: StdioCollector {
+            id: failure
+        }
+        onExited: code => {
+            if (code !== 0)
+                root.pairingError = failure.text.trim() || "Pairing failed. Please try again.";
+            root.pairingPath = "";
+            root.connecting = false;
         }
     }
 
-    Process {
-        id: toggleProcess
-        onExited: pollProcess.running = true
-    }
+    readonly property Bluez.BluetoothAdapter adapter: Bluez.Bluetooth.defaultAdapter
+    readonly property bool hasDevice: adapter !== null
+    readonly property bool isEnabled: adapter?.enabled ?? false
+    readonly property bool blocked: adapter?.state === Bluez.BluetoothAdapterState.Blocked
+    readonly property bool canToggle: adapter?.state === Bluez.BluetoothAdapterState.Enabled
+                                      || adapter?.state === Bluez.BluetoothAdapterState.Disabled
+    readonly property string connectedName: adapter?.devices.values.find(device => device.connected)?.name ?? ""
 
-    Component.onCompleted: pollProcess.running = true
+    signal powerOffRequested()
+
+    function toggle() {
+        if (!canToggle)
+            return;
+
+        if (isEnabled)
+            powerOffRequested();
+        adapter.enabled = !isEnabled;
+    }
 }

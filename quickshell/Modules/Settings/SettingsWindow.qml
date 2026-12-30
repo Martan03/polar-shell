@@ -4,6 +4,7 @@ import QtQuick.Controls.Basic as Basic
 import "../../Services"
 import "../../Widgets"
 import "Components"
+import "Bluetooth"
 import "Displays"
 import "Network"
 import "Sound"
@@ -26,6 +27,11 @@ Window {
             page: networkPage
         },
         {
+            title: "Bluetooth",
+            icon: "󰂯",
+            page: bluetoothPage
+        },
+        {
             title: "Displays",
             icon: "",
             page: displayPage
@@ -37,6 +43,11 @@ Window {
         },
     ]
     property int selected: 0
+
+    Component {
+        id: bluetoothPage
+        BluetoothSettings {}
+    }
 
     Component {
         id: soundPage

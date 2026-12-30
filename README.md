@@ -24,6 +24,9 @@ Ensure you have the following packages installed on your system to make
 everything work as intended:
 
 - **Core:** `quickshell`
+- **Bluetooth** uses Quickshell.Bluetooth, BlueZ, Python 3 and PyGObject. Audio
+  devices use a temporary pairing agent. Run a desktop Bluetooth pairing agent
+  for devices that require a PIN or confirmation.
 - **Network settings** use NetworkManager, `nmcli`, and Python 3 with PyGObject
   and libnm (`python-gobject` and `libnm` on Arch Linux).
 - **Display settings** use Python 3 and a Lua-configured Hyprland session with

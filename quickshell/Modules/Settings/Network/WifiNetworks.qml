@@ -54,7 +54,8 @@ ColumnLayout {
                 detail: {
                     const ap = entry.ap;
                     const state = connected ? "Connected" : ap.uuid ? "Saved" : needsProfile ? "Profile required" : "";
-                    return [state, ap.signal + "%", ap.security, connected ? wifi.device.ip : ""].filter(Boolean).join(" · ");
+                    const auth = ["Open", "Enhanced open"].includes(ap.security) ? "No password" : ap.security === "Enterprise" ? "Enterprise sign-in" : "Password protected";
+                    return [state, ap.signal + "%", auth, ap.security === "Enterprise" ? "" : ap.security, connected ? wifi.device.ip : ""].filter(Boolean).join(" · ");
                 }
                 action: entry.editing ? "" : connected ? "Disconnect" : needsProfile ? "" : "Connect"
                 onTriggered: {

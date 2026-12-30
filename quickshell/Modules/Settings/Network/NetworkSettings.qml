@@ -9,8 +9,8 @@ ColumnLayout {
     spacing: 14
 
     readonly property var network: backend.state
-    // Keep disclosure state across network polls, but forget disconnected adapters.
     property var expandedInterfaces: []
+
     onNetworkChanged: expandedInterfaces = expandedInterfaces.filter(iface => network?.wired.some(d => d.connected && d.iface === iface))
 
     NetworkBackend {
@@ -176,6 +176,12 @@ ColumnLayout {
                 device: page.network.wifi[index]
                 manager: backend
             }
+        }
+
+        SavedWifi {
+            Layout.fillWidth: true
+            manager: backend
+            profiles: page.network?.savedWifi ?? []
         }
     }
 

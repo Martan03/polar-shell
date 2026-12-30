@@ -108,9 +108,26 @@ def snapshot(client):
         else:
             wifi.append({**info, "networks": wifi_networks(device) if enabled else []})
 
+    saved_wifi = []
     active_profiles = {c.get_uuid(): c for c in client.get_active_connections()}
     for profile in client.get_connections():
         kind = profile.get_connection_type()
+        if kind == NM.SETTING_WIRELESS_SETTING_NAME:
+            wireless = profile.get_setting_wireless()
+            if wireless.get_mode() == "ap":
+                continue
+
+            ssid = wireless.get_ssid()
+            saved_wifi.append(
+                {
+                    "name": profile.get_id(),
+                    "ssid": NM.utils_ssid_to_utf8(ssid.get_data()) if ssid else "",
+                    "uuid": profile.get_uuid(),
+                    "active": profile.get_uuid() in active_profiles,
+                }
+            )
+            continue
+
         if kind not in ("vpn", "wireguard"):
             continue
 
@@ -130,6 +147,9 @@ def snapshot(client):
     return {
         "wired": wired,
         "wifi": wifi,
+        "savedWifi": sorted(
+            saved_wifi, key=lambda p: (not p["active"], p["name"].casefold())
+        ),
         "enabled": enabled,
         "hardwareEnabled": client.wireless_hardware_get_enabled(),
         "vpns": sorted(vpns, key=lambda p: p["name"].casefold()),

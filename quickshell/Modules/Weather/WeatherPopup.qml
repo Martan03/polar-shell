@@ -5,8 +5,8 @@ import "../../Widgets"
 Popup {
     id: root
 
-    implicitWidth: 400
-    implicitHeight: content.implicitHeight + 40 + popupGap
+    preferredWidth: 400
+    preferredHeight: content.implicitHeight + 40
 
     ColumnLayout {
         id: content

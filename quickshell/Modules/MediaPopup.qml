@@ -7,9 +7,8 @@ import "../Widgets"
 Popup {
     id: root
 
-    implicitWidth: 350
-    implicitHeight: content.implicitHeight + 30 + popupGap
-    anchorEdges: Qt.LeftEdge | Qt.BottomEdge
+    preferredWidth: 350
+    preferredHeight: content.implicitHeight + 30
 
     RowLayout {
         id: content

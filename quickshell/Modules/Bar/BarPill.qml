@@ -16,7 +16,8 @@ Item {
     property int shadowPadding: 6
 
     implicitWidth: contentRow.implicitWidth + leftMargin + rightMargin
-    implicitHeight: 27 + shadowPadding
+    readonly property int bubbleHeight: 27
+    implicitHeight: bubbleHeight + shadowPadding
 
     default property alias content: contentRow.data
 

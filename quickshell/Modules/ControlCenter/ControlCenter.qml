@@ -13,9 +13,8 @@ import "WidgetGrid.js" as Grid
 Popup {
     id: root
 
-    anchorEdges: Qt.RightEdge | Qt.BottomEdge
-    implicitWidth: 325
-    implicitHeight: content.implicitHeight + 40 + popupGap
+    preferredWidth: 325
+    preferredHeight: content.implicitHeight + 40
 
     property bool editing: false
     readonly property real availableHeight: Math.max(180, (screen?.height ?? 800) - 205)

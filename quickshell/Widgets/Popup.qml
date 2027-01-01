@@ -6,47 +6,94 @@ import "../Services"
 PopupWindow {
     id: root
 
-    property var anchorEdges: Qt.BottomEdge
+    required property Item pill
+    required property int preferredHeight
+    required property int preferredWidth
+    required property real leftGrowth
 
-    property real popupGap: 5
     property bool isOpened: false
+    property real progress: 0
 
-    default property alias content: surface.data
+    readonly property real reveal: smoothStep(progress / 0.28)
+    readonly property real pillX: pill.parent.x + pill.x
+    readonly property real pillHeight: pill.bubbleHeight
+    readonly property real extra: implicitWidth - pill.width
+    default property alias content: body.data
 
-    anchor.edges: anchorEdges
+    implicitHeight: preferredHeight
+    implicitWidth: Math.max(preferredWidth, Math.ceil(pill.width))
+    anchor.edges: Qt.TopEdge | Qt.LeftEdge
+    anchor.gravity: Qt.BottomEdge | Qt.RightEdge
+    anchor.rect.x: Math.round(pillX - leftGrowth)
+    anchor.rect.y: Math.round(pill.parent.y + pill.y)
+
     color: "transparent"
+    mask: Region {
+        item: surface
+    }
 
-    onIsOpenedChanged: {
-        if (isOpened) {
-            Qt.callLater(() => focusGrab.active = true);
-        } else {
-            focusGrab.active = false;
-        }
+    function smoothStep(value) {
+        const t = Math.max(0, Math.min(1, value));
+        return t * t * (3 - 2 * t);
     }
 
     function toggle() {
-        if (root.isOpened) {
+        if (isOpened)
             closePopup();
-        } else {
+        else
             openPopup();
-        }
     }
 
     function openPopup() {
-        root.visible = true;
-        root.isOpened = true;
+        visible = true;
+        isOpened = true;
+        Qt.callLater(() => {
+            if (root.isOpened)
+                focusGrab.active = true;
+        });
     }
 
     function closePopup() {
-        root.isOpened = false;
+        isOpened = false;
+        focusGrab.active = false;
+        if (progress === 0)
+            visible = false;
+    }
+
+    Connections {
+        target: root
+        function onVisibleChanged() {
+            if (!root.visible) {
+                root.isOpened = false;
+                morph.stop();
+                focusGrab.active = false;
+                root.progress = 0;
+            }
+        }
+    }
+
+    onIsOpenedChanged: {
+        morph.stop();
+        morph.easing.bezierCurve = isOpened ? [0.24, 0, 0.22, 1, 1, 1] : [0.34, 0, 0.3, 1, 1, 1];
+        morph.to = isOpened ? 1 : 0;
+        morph.duration = (isOpened ? 340 : 260) * Math.sqrt(Math.abs(morph.to - progress));
+        morph.start();
+    }
+
+    NumberAnimation {
+        id: morph
+        target: root
+        property: "progress"
+        easing.type: Easing.BezierSpline
+        onFinished: if (!root.isOpened)
+            root.visible = false
     }
 
     HyprlandFocusGrab {
         id: focusGrab
         windows: [root]
-        onCleared: if (root.isOpened) {
-            root.closePopup();
-        }
+        onCleared: if (root.isOpened)
+            root.closePopup()
     }
 
     Shortcut {
@@ -54,64 +101,30 @@ PopupWindow {
         onActivated: root.closePopup()
     }
 
-    Item {
-        anchors.fill: parent
+    Rectangle {
+        id: surface
 
-        Rectangle {
-            id: surface
+        x: root.leftGrowth * (1 - root.progress)
+        width: root.pill.width + root.extra * root.progress
+        height: root.pillHeight + (root.preferredHeight - root.pillHeight) * root.progress
 
-            width: parent.width
-            height: parent.height - root.popupGap
+        radius: root.pillHeight / 2 + (16 - root.pillHeight / 2) * root.progress
+        color: Qt.alpha(Theme.surface, 1 - 0.4 * root.progress)
+        border.color: Theme.primary
+        border.width: 1
+        clip: true
+        opacity: root.reveal
 
-            color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.6)
-            radius: 16
+        Item {
+            id: body
 
-            border.color: Theme.primary
-            border.width: 1
+            x: -surface.x
+            y: 4 * (1 - root.progress)
+            width: surface.parent.width
+            height: root.preferredHeight
 
-            transformOrigin: {
-                if (root.anchorEdges & Qt.RightEdge)
-                    return Item.TopRight;
-                if (root.anchorEdges & Qt.LeftEdge)
-                    return Item.TopLeft;
-                return Item.Top;
-            }
-
-            scale: {
-                if (root.isOpened)
-                    return 1.0;
-                if (root.anchor.item && width !== 0)
-                    return root.anchor.item.width / width;
-                return 0.3;
-            }
-            Behavior on scale {
-                NumberAnimation {
-                    duration: 200
-                    easing.type: Easing.OutBack
-                    easing.overshoot: 1.2
-                }
-            }
-
-            y: root.isOpened ? root.popupGap : 0
-            Behavior on y {
-                NumberAnimation {
-                    duration: 160
-                    easing.type: Easing.OutQuart
-                }
-            }
-
-            opacity: root.isOpened ? 1.0 : 0.0
-            Behavior on opacity {
-                NumberAnimation {
-                    duration: 120
-                }
-            }
-
-            onOpacityChanged: {
-                if (opacity === 0.0 && !root.isOpened) {
-                    root.visible = false;
-                }
-            }
+            opacity: root.smoothStep((root.progress - 0.22) / 0.78)
+            enabled: root.isOpened && root.progress > 0.85
         }
     }
 }

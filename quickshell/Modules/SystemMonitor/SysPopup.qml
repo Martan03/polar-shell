@@ -6,8 +6,8 @@ import "../../Services"
 Popup {
     id: root
 
-    implicitWidth: 260
-    implicitHeight: contentLayout.implicitHeight + 40 + popupGap
+    preferredWidth: 260
+    preferredHeight: contentLayout.implicitHeight + 40
 
     onVisibleChanged: SysMonitor.fetchApps = root.visible
 
